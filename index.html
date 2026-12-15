@@ -4959,7 +4959,16 @@ q.addEventListener("input",r);r();}
 const secs=[...document.querySelectorAll(".gopy")];
 const setAll=t=>secs.forEach(x=>x.querySelector(".gs[role=status]").textContent=t);
 const db=typeof claude!=="undefined"?await claude.use("db"):null;
-if(!db){setAll("Góp ý hiển thị khi mở trang bằng tài khoản Claude đã đăng nhập.");return;}
+if(!db){for(const sec of secs){const st=sec.querySelector(".gs[role=status]"),f=sec.querySelector(".gf");
+  st.textContent="Góp ý của anh chị sẽ được gửi trực tiếp tới tác giả qua email dr.quachcuong89@gmail.com.";
+  f.hidden=false;f.querySelector("button[type=submit]").textContent="Gửi góp ý qua email";
+  f.addEventListener("submit",e=>{e.preventDefault();const txt=f.txt.value.trim();if(!txt)return;
+    const art=sec.closest("article"),title=art&&art.querySelector("h1")?art.querySelector("h1").textContent.trim():document.title;
+    const link=location.origin+location.pathname+(art?"#"+art.id:"");
+    const body=txt+"\n\n— "+(f.sig.value.trim()||"(chưa ký tên)")+"\n\nBài: "+title+"\n"+link;
+    location.href="mailto:dr.quachcuong89@gmail.com?subject="+encodeURIComponent("Góp ý bài: "+title)+"&body="+encodeURIComponent(body);
+    f.querySelector(".gfs").textContent="Đã mở ứng dụng email, anh chị bấm Gửi để hoàn tất.";});}
+  return;}
 const user=await claude.use("user").catch(()=>null);
 const me=user?await user.id():null;
 const owner=user?await user.isOwner():false;
